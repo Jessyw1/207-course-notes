@@ -27,19 +27,92 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Books and DVDs only differ in how long they can be borrowed for, so the loan
+' period is a field. Book and DVD are kept as small subclasses that just set it.
+' Reference-only items don't realize Borrowable, so you can't call borrow on them.
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+interface Borrowable {
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + getLoanPeriodDays() : int
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - borrower : Member
+  - holds : List<Hold>
+  + BorrowableItem(title : String, catalogueNumber : String, loanPeriodDays : int)
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + getLoanPeriodDays() : int
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
 
-' TODO: add the arrows between all of your types.
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
+
+class ReferenceItem {
+  + ReferenceItem(title : String, catalogueNumber : String)
+}
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+' Members and librarians are both people the library knows about. The spec only
+' says members log in, so the shared part is just the name for now.
+abstract class Person {
+  - name : String
+  + getName() : String
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + logIn(memberNumber : String) : boolean
+  + getLateFee() : double
+  + setLateFee(fee : double) : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+' The item remembers its own holds, since that's what you have in hand when
+' it gets returned and you need to know who is waiting for it.
+class Hold {
+  - member : Member
+  - item : BorrowableItem
+  - datePlaced : LocalDate
+  + getMember() : Member
+  + getItem() : BorrowableItem
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+Person <|-- Member
+Person <|-- Librarian
+
+Catalogue "1" --> "*" Item : contains
+BorrowableItem "1" --> "*" Hold : holds
+BorrowableItem --> "0..1" Member : borrower
+Hold --> Member : placed by
+Librarian ..> Catalogue : adds items
+Librarian ..> Member : waives fee
 
 @enduml
