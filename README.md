@@ -16,6 +16,7 @@ To just read the course notes: select the chapter you're interested in. GitHub w
 
 - [Quickstart guide](QUICKSTART.md)
 - [Developer Roles: A Course Roadmap](developer-roles.md)
+- [Study Guide (Ch. 0–14 summaries + quizzes)](study-guide/README.md)
 
 ### Basics of Git and Java
 
